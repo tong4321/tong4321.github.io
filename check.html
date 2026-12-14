@@ -1,273 +1,48 @@
-<!DOCTYPE html>
-<html lang="th">
+<html>
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>API Viewer</title>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap');
-        * { box-sizing: border-box; }
-        body {
-            background: #f0f2f5;
-            margin: 0;
-            font-family: 'Inter', sans-serif;
-            display: flex; justify-content: center; padding: 30px 15px; min-height: 100vh;
-        }
-        .container {
-            background: white;
-            padding: 30px 40px;
-            border-radius: 12px;
-            max-width: 720px;
-            width: 100%;
-            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
-            display: flex;
-            flex-direction: column;
-            gap: 25px;
-        }
-        h1 {
-            margin: 0;
-            font-weight: 600;
-            font-size: 1.8rem;
-            color: #222;
-            text-align: center;
-        }
-        label {
-            font-weight: 600;
-            margin-bottom: 6px;
-            color: #444;
-            display: block;
-        }
-        input[type="text"] {
-            width: 100%;
-            padding: 10px 14px;
-            border-radius: 8px;
-            border: 1.8px solid #ccc;
-            font-size: 1rem;
-            transition: border-color 0.3s ease;
-            margin: 10px;
-        }
-        input[type="text"]:focus {
-            outline: none;
-            border-color: #4f46e5;
-            box-shadow: 0 0 6px rgba(79, 70, 229, 0.4);
-        }
-        .btn-group {
-            display: flex;
-            gap: 15px;
-            justify-content: center;
-            flex-wrap: wrap;
-        }
-        button {
-            padding: 14px 20px;
-            font-size: 1.1rem;
-            font-weight: 600;
-            border: none;
-            border-radius: 10px;
-            cursor: pointer;
-            transition: background-color 0.3s ease, box-shadow 0.3s ease;
-            box-shadow: 0 6px 12px rgba(79, 70, 229, 0.35);
-            min-width: 120px;
-        }
-        #btnFetch {
-            background-color: #4f46e5;
-            color: white;
-        }
-        #btnFetch:hover,
-        #btnFetch:focus {
-            background-color: #4338ca;
-            box-shadow: 0 8px 20px rgba(67, 56, 202, 0.5);
-            outline: none;
-        }
-        #btnClear {
-            background-color: #e02424;
-            color: white;            
-            box-shadow: 0 6px 12px rgba(224, 36, 36, 0.5);
-        }
-        #btnClear:hover,
-        #btnClear:focus {
-            background-color: #b71b1b;
-            box-shadow: 0 8px 20px rgba(183, 27, 27, 0.6);
-            outline: none;
-        }
-        #result {
-            background-color: #1e1e2f;
-            color: #d4d4fc;
-            font-family: 'Source Code Pro', monospace, monospace;
-            font-size: 0.95rem;
-            line-height: 1.5;
-            border-radius: 12px;
-            padding: 20px;
-            overflow-x: auto;
-            min-height: 300px;
-            white-space: pre-wrap;
-            word-wrap: break-word;
-            box-shadow: inset 0 0 8px rgba(0,0,0,0.3);
-        }
-        .error {
-            color: #e02424;
-            font-weight: 600;
-            padding: 10px 15px;
-            border-radius: 8px;
-            background-color: #ffe2e2;
-            border: 1.5px solid #e02424;
-            text-align: center;
-            margin-top: -10px;
-        }
-        @media (max-width: 480px) {
-            .container {
-                padding: 20px 20px;
-            }
-            button {
-                font-size: 1rem;
-                padding: 12px 16px;
-                min-width: 100px;
-            }
-            .btn-group {
-                gap: 10px;
-            }
-        }
-    </style>
+<title>Discovery</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,shrink-to-fit=no">
+<link rel="stylesheet" type="text/css" href="/clap.css">
+<script src="//cdn.jsdelivr.net/npm/@clappr/player@0.4.0/dist/clappr.min.js"></script>
+<script src="//cdn.jsdelivr.net/npm/mux.js@5.6.7/dist/mux.min.js"></script>
+<script src="//cdn.jsdelivr.net/npm/level-selector@latest/dist/level-selector.min.js"></script>
+<script src="//cdn.jsdelivr.net/npm/clappr-chromecast-plugin@latest/dist/clappr-chromecast-plugin.min.js"></script>
+<script src="//cdn.jsdelivr.net/npm/clappr-pip@latest/dist/clappr-pip.min.js"></script>
+<script src="//cdn.jsdelivr.net/npm/clappr-playback-rate-plugin@latest/dist/clappr-playback-rate-plugin.min.js"></script>
+<script src="//cdn.jsdelivr.net/npm/shaka-player@2.5.10/dist/shaka-player.compiled.min.js"></script>
+<script src="//cdn.jsdelivr.net/gh/clappr/dash-shaka-playback@latest/dist/dash-shaka-playback.external.min.js"></script>
+<script src="//cdn.jsdelivr.net/npm/cdnbye-shaka@latest"></script>
+<style> 
+body {
+    background-color: #000000;
+}
+</style>
 </head>
-<body>
-    <div class="container" role="main">
-        <h1>API Viewer</h1>
-        <form id="apiForm" autocomplete="off" aria-label="Form for inputting API URL with credentials">
-            <label for="fullUrl">API URL with username &amp; password (e.g. <code>http://xxxx.xxx:8080/player_api.php?username=xxx&amp;password=yyy</code>):</label>
-            <input type="text" id="fullUrl" name="fullUrl" placeholder="http://xxxx.xxx:8080/player_api.php?username=xxx&password=xxx" required aria-required="true" />
-            <div class="btn-group">
-                <button type="submit" id="btnFetch">Get Info</button>
-                <button type="button" id="btnClear">Clear</button>
-            </div>
-        </form>
-
-        <div class="error" id="error" role="alert" aria-live="polite" style="display:none;"></div>
-
-        <pre id="result" aria-live="polite" aria-label="API response output"></pre>
-    </div>
-
-    <script>
-        function convertTimestamp(ts) {
-            const t = parseInt(ts);
-            if (isNaN(t)) return ts;
-            const d = new Date(t * 1000);
-            return d.toISOString().replace('T', ' ').substr(0, 19);
-        }
-
-        const form = document.getElementById('apiForm');
-        const resultElem = document.getElementById('result');
-        const errorElem = document.getElementById('error');
-        const btnClear = document.getElementById('btnClear');
-        const inputUrl = document.getElementById('fullUrl');
-
-	function getQueryParam(param) {
-		const params = new URLSearchParams(window.location.search);
-		return params.get(param);
-	}
-	
-	const prefillUrl = getQueryParam('url');
-	if(prefillUrl) {
-		inputUrl.value = decodeURIComponent(prefillUrl);
-	}
-
-	  // ฟังก์ชันแก้ path "get.php" เป็น "player_api.php"
-	function fixApiPath(urlObj) {
-		if(urlObj.pathname.endsWith("get.php")){
-			urlObj.pathname = urlObj.pathname.replace("get.php", "player_api.php");
-		}
-		return urlObj;
-	}
-
-	form.addEventListener('submit', event => {
-	event.preventDefault();
-	clearError();
-
-	let fullUrl = inputUrl.value.trim();
-
-	if (!fullUrl) {
-		showError('กรุณากรอก URL');
-		return;
-	}
-
-	try {
-		let urlObj = new URL(fullUrl);
-
-		// เปลี่ยน get.php เป็น player_api.php
-		urlObj = fixApiPath(urlObj);
-
-		// ลบพารามิเตอร์ type และ output ออกก่อนใช้ fetch
-        urlObj.searchParams.delete('type');
-        urlObj.searchParams.delete('output');
-
-		let username = urlObj.searchParams.get('username');
-		let password = urlObj.searchParams.get('password');
-
-		if (!username || !password) {
-			showError('กรุณาใส่ username และ password ใน URL');
-			return;
-		}
-
-		if (!urlObj.searchParams.get('action')) {
-			urlObj.searchParams.set('action', 'get_info');
-		}
-
-		// ใช้ cors-anywhere proxy โดยตรงกับ URL ที่แก้ไขแล้ว
-		const proxyUrl = `https://cors-anywhere.com/${urlObj.toString()}`;
-
-		resultElem.textContent = 'Loading...';
-
-		fetch(proxyUrl, {
-			headers: {
-				'X-Requested-With': 'XMLHttpRequest'  // บางครั้ง CORS Anywhere ต้อง header นี้
-			}
-		})
-			.then(response => {
-				if (!response.ok) throw new Error(`Network response was not ok: ${response.status}`);
-				return response.json();
-			})
-			.then(jsonData => {
-				// แปลง timestamp เป็นรูปแบบ readable
-				if(jsonData.user_info){
-					jsonData.user_info.exp_date_readable = convertTimestamp(jsonData.user_info.exp_date);
-					jsonData.user_info.created_at_readable = convertTimestamp(jsonData.user_info.created_at);
-				}
-				if(jsonData.server_info){
-					jsonData.server_info.timestamp_now_readable = convertTimestamp(jsonData.server_info.timestamp_now);
-				}
-
-				resultElem.textContent = JSON.stringify(jsonData, null, 4);
-			})
-			.catch(err => {
-				showError('เกิดข้อผิดพลาด: ' + err.message);
-				resultElem.textContent = '';
-			});
-	} catch (err) {
-		showError('URL ไม่ถูกต้อง');
-		resultElem.textContent = '';
-	}
-});
-
-        btnClear.addEventListener('click', () => {
-            inputUrl.value = '';
-            clearError();
-            resultElem.textContent = '';
-            inputUrl.focus();
-        });
-
-        function showError(msg) {
-            errorElem.style.display = 'block';
-            errorElem.textContent = msg;
-        }
-
-        function clearError() {
-            errorElem.style.display = 'none';
-            errorElem.textContent = '';
-        }
-    </script>
-</body>
+<div id="player"></div>
+<script>
+  var player = new Clappr.Player({
+          source: 'https://cri-streamer3.cdn.3bbtv.com:8443/3bb/live/505/505.mpd',
+          mimeType: 'application/dash+xml',
+          height: '100%',
+          width: '100%',
+          autoPlay: true,
+          plugins: [LevelSelector, DashShakaPlayback, Clappr.MediaControl],
+          events: {onReady: function() {var plugin = this.getPlugin('click_to_pause'); plugin && plugin.disable();},},
+          chromecast: {
+              preload: 'metadata',
+              contentType: 'video/mpd',
+          },
+          shakaConfiguration: {
+              drm: {
+              clearKeys: {
+					'4b2bff3e598043cfaf949305e3d153fa':'545df84ff4c54af6b5385516e0f65956'		
+                  }
+              },
+          },
+          shakaOnBeforeLoad: function (shaka_player) {},
+          parentId: '#player'
+      });
+	  
+  </script>
+   <!-- <span style='position:absolute;top:10px;left:20px;font-size: 15px; font-weight: bold;color: #ff0;'>ໄຊ</span> -->
 </html>
-
-
-
-
-
-
